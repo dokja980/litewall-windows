@@ -1,4 +1,5 @@
 /target/
+/litewall/target/
 *.exe
 *.pdb
 *.ilk
