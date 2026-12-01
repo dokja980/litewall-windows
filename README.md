@@ -6,6 +6,17 @@ Windows live wallpaper written in Rust with raw Win32 APIs and OpenGL 1.1.
 
 The complete source project is provided in [litewall-source.zip](./litewall-source.zip). It contains the `litewall/` project folder, Cargo files, source code, and project configuration.
 
+## Releases
+
+Published versions are listed on the [GitHub Releases page](https://github.com/dokja980/litewall-windows/releases).
+
+To publish a new version:
+1. Create a GitHub release and use a version tag such as `v1.0.0`.
+2. Publishing the tag triggers the Windows build workflow.
+3. The workflow builds `litewall.exe` and attaches it to that release automatically.
+
+Each release should include the Windows x64 executable. For builds that have not been published as a release yet, download the artifact from the [Actions page](https://github.com/dokja980/litewall-windows/actions).
+
 ## Build on GitHub
 
 The **build** workflow runs on pushes to `main`, version tags (`v*`), or manual dispatch. It extracts the source archive and builds on a Windows runner.
