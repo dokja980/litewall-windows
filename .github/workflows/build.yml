@@ -19,7 +19,8 @@ jobs:
         run: Expand-Archive -LiteralPath litewall-source.zip -DestinationPath .
       - uses: dtolnay/rust-toolchain@stable
       - name: Build
-        run: cargo build --release --manifest-path litewall/Cargo.toml
+        working-directory: litewall
+        run: cargo build --release
       - uses: actions/upload-artifact@v4
         with:
           name: litewall-windows-x64
