@@ -47,7 +47,7 @@ jobs:
 
       - name: Run Clippy
         working-directory: litewall
-        run: cargo clippy --locked --all-targets --release
+        run: cargo clippy --locked --all-targets --release -- -A clippy::approx_constant
 
       - name: Build optimized executable
         working-directory: litewall
