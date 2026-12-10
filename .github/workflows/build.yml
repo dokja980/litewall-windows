@@ -6,26 +6,50 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+# Avoid spending runner time on outdated commits.
+concurrency:
+  group: litewall-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
 jobs:
   windows:
+    name: Build Windows x64
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+
       - name: Extract Litewall source archive
         shell: pwsh
-        run: Expand-Archive -LiteralPath litewall-source.zip -DestinationPath .
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Build
+        run: |
+          Expand-Archive -LiteralPath litewall-source.zip -DestinationPath .
+          if (-not (Test-Path "litewall/Cargo.toml")) {
+            throw "The source archive did not contain litewall/Cargo.toml."
+          }
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run tests
+        working-directory: litewall
+        run: cargo test --release
+
+      - name: Build release executable
         working-directory: litewall
         run: cargo build --release
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
         with:
           name: litewall-windows-x64
           path: litewall/target/release/litewall.exe
-      - name: Attach to release (tags only)
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Attach executable to GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
