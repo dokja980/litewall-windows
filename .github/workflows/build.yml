@@ -1,56 +1,113 @@
-name: build
+name: LiteWall Windows CI and Release
 
 on:
   push:
     branches: [main]
     tags: ["v*"]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
-# Avoid spending runner time on outdated commits.
 concurrency:
   group: litewall-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  windows:
-    name: Build Windows x64
+  build:
+    name: Build and test Windows x64
     runs-on: windows-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Extract Litewall source archive
+      - name: Extract LiteWall source archive
         shell: pwsh
         run: |
           Expand-Archive -LiteralPath litewall-source.zip -DestinationPath .
           if (-not (Test-Path "litewall/Cargo.toml")) {
             throw "The source archive did not contain litewall/Cargo.toml."
           }
+          if (-not (Test-Path "litewall/Cargo.lock")) {
+            throw "The source archive did not contain litewall/Cargo.lock."
+          }
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Check formatting
+        working-directory: litewall
+        run: cargo fmt --all -- --check
+
       - name: Run tests
         working-directory: litewall
-        run: cargo test --release
+        run: cargo test --locked --release
 
-      - name: Build release executable
+      - name: Run Clippy
         working-directory: litewall
-        run: cargo build --release
+        run: cargo clippy --locked --all-targets --release
 
-      - name: Upload Windows executable
+      - name: Build optimized executable
+        working-directory: litewall
+        run: cargo build --locked --release
+
+      - name: Prepare release metadata and checksum
+        shell: pwsh
+        run: |
+          $metadata = cargo metadata --manifest-path litewall/Cargo.toml --no-deps --format-version 1 | ConvertFrom-Json
+          $package = $metadata.packages | Select-Object -First 1
+          $version = $package.version
+          if ($env:GITHUB_REF -like "refs/tags/v*") {
+            $tagVersion = $env:GITHUB_REF_NAME.Substring(1)
+            if ($tagVersion -ne $version) {
+              throw "Tag version $tagVersion does not match Cargo package version $version."
+            }
+          }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "litewall/target/release/litewall.exe" "dist/litewall.exe"
+          $hash = (Get-FileHash -Algorithm SHA256 "dist/litewall.exe").Hash.ToLower()
+          "$hash  litewall.exe" | Set-Content "dist/SHA256SUMS.txt" -Encoding ascii
+          $downloadUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/litewall.exe"
+          if ($env:GITHUB_REF -like "refs/tags/v*") {
+            $downloadUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/litewall.exe"
+          }
+          @{
+            name = "LiteWall"
+            version = $version
+            tag = $env:GITHUB_REF_NAME
+            asset = "litewall.exe"
+            sha256 = $hash
+            download_url = $downloadUrl
+            releases_url = "https://github.com/$env:GITHUB_REPOSITORY/releases"
+          } | ConvertTo-Json -Depth 4 | Set-Content "dist/latest.json" -Encoding utf8
+
+      - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
           name: litewall-windows-x64
-          path: litewall/target/release/litewall.exe
+          path: dist/*
           if-no-files-found: error
           retention-days: 14
 
-      - name: Attach executable to GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified build
+        uses: actions/download-artifact@v4
         with:
-          files: litewall/target/release/litewall.exe
+          name: litewall-windows-x64
+          path: dist
+
+      - name: Publish release assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$env:GITHUB_REF_NAME" dist/litewall.exe dist/SHA256SUMS.txt dist/latest.json --title "LiteWall $env:GITHUB_REF_NAME" --generate-notes
