@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b18">
+<meta name="description" content="LiteWall is a lightweight native Windows live wallpaper experiment built with Rust, Win32 and OpenGL.">
+<title>LiteWall — Live wallpapers, without the overhead</title>
+<style>
+:root{color-scheme:dark;--bg:#090b18;--panel:#11162a;--line:#242c49;--text:#f4f6ff;--muted:#a8b0ca;--accent:#9b8cff;--cyan:#6ed9e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#28245c 0,transparent 48%),var(--bg);color:var(--text);font:16px/1.65 Inter,Segoe UI,system-ui,sans-serif}
+a{color:inherit}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:.02em}.mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,#b7a5ff,#5c6cff 60%,#4cd7e2);color:#090b18;font-weight:900}.navlinks{display:flex;gap:24px;color:var(--muted);font-size:14px;text-decoration:none}.hero{text-align:center;padding:112px 0 90px}.eyebrow{display:inline-flex;border:1px solid #8174d655;background:#8174d61a;color:#c9c1ff;padding:6px 12px;border-radius:99px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}.hero h1{font-size:clamp(42px,7vw,76px);line-height:1.04;letter-spacing:-.055em;margin:24px auto 20px;max-width:850px}.gradient{background:linear-gradient(100deg,#c2b6ff,#7bd9ee);-webkit-background-clip:text;background-clip:text;color:transparent}.lead{max-width:650px;margin:0 auto;color:var(--muted);font-size:18px}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:32px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700;border:1px solid var(--line)}.primary{background:linear-gradient(110deg,#a99aff,#6ed9e8);color:#080b18;border:0}.secondary{background:#ffffff08}.note{font-size:13px;color:var(--muted);margin-top:14px}.visual{max-width:850px;margin:0 auto 86px;border:1px solid #8e8aff55;border-radius:24px;padding:12px;background:linear-gradient(135deg,#ffffff12,#ffffff03);box-shadow:0 30px 100px #0008}.scene{height:330px;border-radius:16px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 80%,#6b5aff 0,transparent 35%),radial-gradient(ellipse at 70% 20%,#1c8ca9 0,transparent 40%),linear-gradient(145deg,#10152f,#15102d 60%,#070a19)}.orb{position:absolute;width:220px;height:220px;border-radius:50%;filter:blur(3px);background:radial-gradient(circle at 35% 35%,#c2b6ff,#7766ff 38%,#302b8d 72%,transparent 73%);left:calc(50% - 110px);top:55px;opacity:.8}.horizon{position:absolute;bottom:-90px;left:-10%;width:120%;height:180px;background:linear-gradient(90deg,#1c174d,#27206c,#123b59);filter:blur(22px);border-radius:50%}
+section{padding:55px 0}h2{text-align:center;font-size:clamp(28px,4vw,42px);letter-spacing:-.035em;margin:0 0 12px}.sub{text-align:center;color:var(--muted);max-width:650px;margin:0 auto 32px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{padding:24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(150deg,#151b33,#0e1223)}.glyph{font-size:24px;color:var(--cyan)}.card h3{margin:10px 0 5px}.card p{color:var(--muted);font-size:14px;margin:0}.status{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#b9b0ff;border:1px solid #9b8cff55;border-radius:99px;padding:4px 8px;margin-bottom:12px}.roadmap{max-width:740px;margin:0 auto;border:1px solid var(--line);border-radius:18px;padding:26px;background:#ffffff05}.roadmap p{color:var(--muted);margin-bottom:0}.download{margin:48px auto 80px;padding:42px 24px;text-align:center;border:1px solid #8e8aff55;border-radius:22px;background:radial-gradient(ellipse at 50% 0,#4b3d9140,transparent 65%),#ffffff05}.download p{color:var(--muted)}footer{border-top:1px solid #ffffff12;padding:24px 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:720px){.hero{padding:78px 0 55px}.grid{grid-template-columns:1fr}.scene{height:240px}.navlinks{gap:12px}.visual{margin-bottom:45px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="nav"><a class="brand" href="#" aria-label="LiteWall home" style="text-decoration:none"><span class="mark">L</span><span>LiteWall</span></a><nav class="navlinks"><a href="#features">Features</a><a href="#roadmap">Roadmap</a><a href="https://github.com/dokja980/litewall-windows">GitHub</a></nav></header>
+<main>
+<section class="hero">
+<span class="eyebrow">Native Windows · Built with Rust</span>
+<h1>Live wallpapers.<br><span class="gradient">Without the overhead.</span></h1>
+<p class="lead">A small, native Windows wallpaper experiment focused on smooth visuals, sensible performance controls, and keeping your desktop lightweight.</p>
+<div class="actions"><a class="btn primary" href="https://github.com/dokja980/litewall-windows/releases/latest">View latest release</a><a class="btn secondary" href="https://github.com/dokja980/litewall-windows">Explore source</a></div>
+<p class="note">Windows x64 · Open source · Release downloads are published through GitHub</p>
+</section>
+<div class="visual" aria-label="Abstract violet and blue live wallpaper preview"><div class="scene"><div class="orb"></div><div class="horizon"></div></div></div>
+<section id="features">
+<h2>Small by design.</h2><p class="sub">LiteWall uses native Windows APIs and a compact rendering stack instead of bundling a browser runtime.</p>
+<div class="grid">
+<article class="card"><div class="glyph">✦</div><h3>Animated visuals</h3><p>Soft gradients and floating light effects for a calm, animated desktop.</p></article>
+<article class="card"><div class="glyph">◷</div><h3>FPS control</h3><p>Adjustable frame-rate cap from 5 to 60 FPS, with a 30 FPS default.</p></article>
+<article class="card"><div class="glyph">◌</div><h3>Visibility-aware</h3><p>Rendering pauses when the wallpaper is covered or the desktop is maximized.</p></article>
+</div>
+</section>
+<section id="roadmap">
+<h2>What's next</h2><p class="sub">The next iteration is being built around a native settings experience.</p>
+<div class="roadmap"><span class="status">In development</span><h3>Custom wallpaper library and native controls</h3><p>Planned: import and preview local images, save your wallpaper selection, tune performance, control Windows startup, and use a refreshed LiteWall identity. These features are not represented as available until they ship in a verified release.</p></div>
+</section>
+<section class="download"><h2>Try LiteWall</h2><p>Check the release page for the latest verified Windows build and its SHA-256 checksum.</p><div class="actions"><a class="btn primary" href="https://github.com/dokja980/litewall-windows/releases">Browse releases</a><a class="btn secondary" href="https://github.com/dokja980/litewall-windows/issues">Report an issue</a></div></section>
+</main>
+<footer><span>© 2026 LiteWall · An independent open-source project</span><span><a href="https://github.com/dokja980/litewall-windows">Source</a> · <a href="https://github.com/dokja980/litewall-windows/security">Security</a></span></footer>
+</div>
+</body></html>
