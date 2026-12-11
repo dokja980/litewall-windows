@@ -1,66 +1,63 @@
-# Litewall
+# LiteWall
 
-Litewall is a lightweight Windows live wallpaper experiment written in Rust using raw Win32 APIs and OpenGL 1.1.
+LiteWall is a lightweight native Windows live-wallpaper manager written in Rust. The app uses Win32, Windows Imaging Component (WIC), and OpenGL 1.1; it does not bundle a browser runtime or a heavyweight UI framework.
 
-> **Project status:** The current source archive contains the existing animated wallpaper renderer. A native settings window, custom image wallpaper library, and related controls are planned in the upgrade design; they are not part of the current executable yet.
+## Features
 
-## Current capabilities
-
-- Animated gradient wallpaper with floating light effects.
-- Adjustable frame rate from 5 to 60 FPS (default: 30).
-- Pauses rendering when the wallpaper is covered or the desktop is maximized.
-- Command-line controls for frame rate and stopping the running instance.
+- Import, preview, select, apply, and remove local PNG, JPG/JPEG, and BMP wallpapers.
+- Native dark Settings window with a wallpaper library and image preview.
+- Versioned settings saved atomically under `%LOCALAPPDATA%\LiteWall\settings.ini`.
+- Adjustable 5–60 FPS cap (30 FPS by default).
+- Optional pause while a maximized or full-screen foreground app covers the desktop.
+- Optional, reversible per-user Windows startup entry.
+- WIC decoding with image-dimension and memory limits; corrupt images fail safely.
+- OpenGL textured wallpaper rendering, with the animated gradient as a fallback.
+- Embedded multi-resolution app icon and three transparent PNG icon variants.
+- Existing `--fps` and `--quit` commands retained; `--background` and `--settings` added.
 
 ## Run
 
-Download `litewall.exe` from the [latest GitHub Release](https://github.com/dokja980/litewall-windows/releases).
-
-The current command-line options are:
-
-```text
-litewall.exe           Start the wallpaper
-litewall.exe --fps 24  Set the frame rate (5–60; default 30)
-litewall.exe --quit    Stop the running instance
-```
-
-## Build on GitHub
-
-The **build** workflow runs on pushes to `main`, version tags (`v*`), and manual dispatch. It:
-
-1. Extracts `litewall-source.zip` on a Windows runner.
-2. Runs `cargo test --release`.
-3. Builds the optimized Windows executable.
-4. Uploads `litewall.exe` as the `litewall-windows-x64` artifact.
-5. Attaches the executable to a GitHub Release when the workflow is triggered by a version tag.
-
-To download a non-release build, open the repository's [Actions page](https://github.com/dokja980/litewall-windows/actions), select a successful **build** run, and download its `litewall-windows-x64` artifact. Workflow artifacts are temporary and expire after 14 days.
-
-## Build locally on Windows
-
-1. Install the [stable Rust toolchain](https://www.rust-lang.org/tools/install).
-2. Extract `litewall-source.zip` in the repository root. It should create the `litewall/` directory.
-3. Open PowerShell in the repository root and run:
+Run `litewall.exe` to start the wallpaper and open Settings. Choose **Add wallpaper**, select an image, and apply the settings. Closing Settings keeps the wallpaper running. Launch LiteWall a second time to reopen Settings.
 
 ```powershell
-cargo test --release --manifest-path litewall/Cargo.toml
-cargo build --release --manifest-path litewall/Cargo.toml
+.\litewall.exe                 # start wallpaper and open Settings
+.\litewall.exe --background    # start without opening Settings
+.\litewall.exe --settings      # open Settings in the running instance
+.\litewall.exe --fps 24        # override FPS for this launch (5–60)
+.\litewall.exe --quit          # stop the running wallpaper
 ```
 
-The executable is written to `litewall/target/release/litewall.exe`.
+Settings and wallpaper paths are restored on subsequent launches. With no custom wallpaper selected, LiteWall uses its built-in animated gradient.
 
-## Source layout
+## Build on Windows
 
-The complete Rust project is currently distributed in [litewall-source.zip](./litewall-source.zip). It contains the `litewall/` project folder, Cargo files, source code, and project configuration.
+Install stable Rust for the MSVC target and Visual Studio Build Tools with the Windows SDK resource compiler. From the repository root:
 
-## Upgrade roadmap
+```powershell
+Expand-Archive -LiteralPath litewall-source.zip -DestinationPath . -Force
+cargo fmt --all --manifest-path litewall/Cargo.toml
+cargo test --locked --release --manifest-path litewall/Cargo.toml
+cargo clippy --locked --all-targets --release --manifest-path litewall/Cargo.toml -- -A clippy::approx_constant
+cargo build --locked --release --manifest-path litewall/Cargo.toml
+```
 
-The approved native-upgrade design and implementation plan are tracked here:
+The executable is written to `litewall/target/release/litewall.exe`. The Windows GitHub Actions workflow runs tests, Clippy, and the optimized x64 build. A new release should be treated as verified only after that workflow passes.
+
+## Settings and performance
+
+Settings use a versioned file and an atomic replace operation. The selected image is decoded once and shared by the Settings preview and renderer. The render loop is timer-paced rather than busy-spinning, and the pause-when-covered option reduces rendering while another application obscures the desktop.
+
+LiteWall currently targets the primary desktop surface. Video wallpapers, cloud sync, a marketplace, accounts, and per-monitor selection are outside the current scope. See [PERFORMANCE.md](PERFORMANCE.md) for a repeatable hardware measurement procedure.
+
+## Source and design
+
+The authoritative Rust source and WIC test fixtures are distributed in [litewall-source.zip](./litewall-source.zip). It expands to the `litewall/` project directory.
 
 - [Native upgrade design](docs/superpowers/specs/2026-12-10-litewall-native-upgrade-design.md)
 - [Native upgrade implementation plan](docs/superpowers/plans/2026-12-10-litewall-native-upgrade.md)
 
-The planned upgrade keeps the lightweight Rust/Win32 architecture and adds a native settings interface, custom image wallpapers, persistent settings, startup controls, and application branding. These roadmap items should be considered planned until implemented and verified in a Windows build.
+## Links
 
-## Releases
-
-Published versions are listed on the [GitHub Releases page](https://github.com/dokja980/litewall-windows/releases). To publish a version, create a release with a version tag such as `v1.0.0`; the Windows workflow will build the executable and attach it to that release.
+- [GitHub Releases](https://github.com/dokja980/litewall-windows/releases)
+- [Windows CI builds](https://github.com/dokja980/litewall-windows/actions)
+- [Security policy](SECURITY.md)
