@@ -2,7 +2,7 @@ name: LiteWall Windows CI and Release
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feature/**"]
     tags: ["v*"]
   pull_request:
     branches: [main]
@@ -53,7 +53,7 @@ jobs:
         working-directory: litewall
         run: cargo build --locked --release
 
-      - name: Prepare release metadata and checksum
+      - name: Prepare release metadata, checksum, and icons
         shell: pwsh
         run: |
           $metadata = cargo metadata --manifest-path litewall/Cargo.toml --no-deps --format-version 1 | ConvertFrom-Json
@@ -65,8 +65,10 @@ jobs:
               throw "Tag version $tagVersion does not match Cargo package version $version."
             }
           }
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          New-Item -ItemType Directory -Force -Path dist/icons | Out-Null
           Copy-Item "litewall/target/release/litewall.exe" "dist/litewall.exe"
+          Copy-Item "litewall/assets/icons/*.png" "dist/icons/"
+          Copy-Item "litewall/assets/litewall.ico" "dist/litewall.ico"
           $hash = (Get-FileHash -Algorithm SHA256 "dist/litewall.exe").Hash.ToLower()
           "$hash  litewall.exe" | Set-Content "dist/SHA256SUMS.txt" -Encoding ascii
           $downloadUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/litewall.exe"
@@ -87,7 +89,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: litewall-windows-x64
-          path: dist/*
+          path: |
+            dist/litewall.exe
+            dist/SHA256SUMS.txt
+            dist/latest.json
+            dist/litewall.ico
+            dist/icons/*.png
           if-no-files-found: error
           retention-days: 14
 
@@ -110,4 +117,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$env:GITHUB_REF_NAME" dist/litewall.exe dist/SHA256SUMS.txt dist/latest.json --title "LiteWall $env:GITHUB_REF_NAME" --generate-notes
+          gh release create "$env:GITHUB_REF_NAME" dist/litewall.exe dist/SHA256SUMS.txt dist/latest.json dist/litewall.ico dist/icons/*.png --title "LiteWall $env:GITHUB_REF_NAME" --generate-notes
