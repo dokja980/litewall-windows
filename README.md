@@ -25,7 +25,7 @@ litewall.exe --quit    Stop the running instance
 
 ## Build on GitHub
 
-The **build** workflow runs on pushes to `main`, version tags (`v*`), and manual dispatch. It:
+The **build** workflow runs on pushes to `main`, version tags (`v*`), pull requests, and manual dispatch. It caches Rust build artifacts between runs to reduce repeat build time. It:
 
 1. Extracts `litewall-source.zip` on a Windows runner.
 2. Runs `cargo test --release`.
